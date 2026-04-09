@@ -1,0 +1,126 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+
+\title{Scientific Computing I Project Report}
+\author{Exam Number: 3452022}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This report presents solutions for all project tasks:
+\begin{itemize}
+    \item Root-finding methods for $f(x) = x^3 - 3x^2 + x - 1$.
+    \item Euler method for the cooling model.
+    \item Naive Gaussian elimination for a $3 \times 3$ linear system.
+\end{itemize}
+
+\section{Task 1: Root-Finding Methods}
+The implemented methods are Bisection, Secant, Newton-Raphson, and Fixed-Point iteration.
+The stopping tolerance used is $10^{-6}$.
+
+The generated data file is \texttt{data.dat} with columns:
+\begin{center}
+iteration, $f(x)$ from Bisection, Secant, Newton, and Fixed-Point.
+\end{center}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Method & Root estimate & Iterations \\
+\midrule
+Bisection & 2.7692923546 & 21 \\
+Secant & 2.7692923542 & 6 \\
+Newton-Raphson & 2.7692923542 & 4 \\
+Fixed-Point & 2.7692921469 & 11 \\
+\bottomrule
+\end{tabular}
+\caption{Task 1 summary from the computed results.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{task1_convergence.png}
+    \caption{Iteration versus $f(x)$ for all root-finding methods.}
+\end{figure}
+
+\subsection{Convergence Discussion}
+Newton-Raphson converged fastest because it uses derivative information and has quadratic local convergence near the root.
+The Secant method was also fast, but slightly less aggressive because it approximates the derivative numerically.
+Bisection was the most reliable but slowest method, since it only halves the bracket each step.
+Fixed-point iteration converged, but its speed depended on the chosen rearrangement and was slower than Newton and Secant.
+
+\section{Task 2: Euler Method for Cooling Equation}
+Given
+\begin{equation}
+\frac{d\theta}{dt} = -2.2067 \times 10^{-12}(\theta^4 - 81 \times 10^8), \quad \theta(0) = 1200,
+\end{equation}
+Euler's method is
+\begin{equation}
+\theta_{i+1} = \theta_i + f(t_i, \theta_i)h.
+\end{equation}
+
+The method is evaluated at $t=480$ for step sizes $h \in \{480,240,120,60,30\}$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Step size & $\theta(480)$ & Exact value & Absolute error \\
+\midrule
+480 & -987.810648 & 647.576000 & 1635.386648 \\
+240 & 110.317400 & 647.576000 & 537.258600 \\
+120 & 546.774977 & 647.576000 & 100.801023 \\
+60 & 614.966141 & 647.576000 & 32.609859 \\
+30 & 632.766663 & 647.576000 & 14.809337 \\
+\bottomrule
+\end{tabular}
+\caption{Task 2 computed Euler results at $t=480$.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{task2_step_comparison.png}
+    \caption{Euler estimate and provided exact value at $t=480$ versus step size.}
+\end{figure}
+
+\subsection{Convergence Discussion}
+The Euler method improved as the step size decreased.
+The largest step size produced a poor estimate because the method is first-order accurate and accumulates truncation error quickly.
+At smaller step sizes the approximation moved closer to the provided exact value, which is the expected behavior for a stable explicit Euler scheme.
+
+\section{Task 3: Naive Gaussian Elimination}
+The system solved is:
+\begin{align}
+17x_1 + 14x_2 + 23x_3 &= 24.5, \\
+-7.54x_1 - 3.54x_2 + 2.7x_3 &= 2.352, \\
+6x_1 + x_2 + 3x_3 &= 14.
+\end{align}
+
+A naive Gaussian elimination implementation was used, followed by back substitution.
+The computed solution is
+\[
+\begin{bmatrix}
+2.05342487 \\
+-3.67642294 \\
+1.78529123
+\end{bmatrix}
+\]
+and this matches the result from \texttt{numpy.linalg.solve}.
+
+\subsection{Convergence Discussion}
+This task is not iterative in the same sense as the first two tasks, but it demonstrates direct linear-system solution.
+The agreement with NumPy confirms the elimination logic and back-substitution step are correct for the given system.
+
+\section{Conclusion}
+All required tasks were implemented in Python, automated through a shell script, and visualized using gnuplot.
+The report now reflects the actual computed outputs and includes a LaTeX-based write-up suitable for PDF generation.
+
+\end{document}
